@@ -4,7 +4,7 @@
 
 ## 設計原則
 
-- **blog は個人の日記**: 人に読ませるための記事ではなく、自分の記録として書く。静的テキストだけの記事でよい。MDX なので interactive なコンポーネント（tools の埋め込み・外部 API を叩くデモ等）も埋め込めるが、それは副産物で、置く条件ではない（2026-11 に「interactive 記事だけを置く」方針を廃止。[docs/adr/](docs/adr/)）
+- **blog は個人の日記**: 人に読ませるための記事ではなく、自分の記録として書く。静的テキストだけの記事でよい。MDX なので interactive なコンポーネント（tools の埋め込み・外部 API を叩くデモ等）も埋め込めるが、それは副産物で、置く条件ではない（2026-11 に「interactive 記事だけを置く」方針を廃止した）
 - **tools の埋め込みは iframe**: [wwwyo/tools](https://github.com/wwwyo/tools) のコードを import しない
 - **デフォルト zero-JS**: 記事本文は静的 HTML。ブラウザで動かすコンポーネントだけ `client:visible` を付ける
 - **個人プロジェクトは `/projects` に置く**: 進行中・停止済み・ハッカソン作品を問わず、個人プロジェクトを静的な一覧 + 詳細ページとして置く。旧 path `/hobby` は「趣味」と読めて実態（進行中のプロダクト・受賞作）より軽く見えるため 2026-10 に改名し、`public/_redirects` で 301 している
@@ -38,7 +38,7 @@ wwwyo.dev/
 - **RSS**: `/rss.xml` を `@astrojs/rss` で配信している
 - **OGP**: 当面はサイト共通の静的画像1枚。記事別 OGP は wwwyo/tools の satori + `@resvg/resvg-js` ビルド時静的生成の知見を流用して、記事が増えてから導入
 - **projects**: `/projects` に個人プロジェクトを期間の新しい順で一覧表示し、各プロジェクトは `/projects/[slug]/` の詳細ページ（画像・動画・外部リンク）へリンクする。データは `src/data/projects.ts` に集約し、配列の順序がそのまま一覧の表示順になる。サムネイル・画像は `src/assets/projects/` に置いて import する
-- **外部リンクの OGP カードはスナップショットから作る**: `externalUrl` のカードは `src/data/ogp.json` + `src/assets/ogp/` を読む。`externalUrl` を追加・変更したら `bun run ogp:update` を回す（回し忘れると build が失敗する）。build 時に外部サイトを fetch しない — 取得元の rate limit で画像が黙って欠けるため（理由と却下案は [docs/adr/](docs/adr/)）
+- **外部リンクの OGP カードはスナップショットから作る**: `externalUrl` のカードは `src/data/ogp.json` + `src/assets/ogp/` を読む。`externalUrl` を追加・変更したら `bun run ogp:update` を回す（回し忘れると build が失敗する）。build 時に外部サイトを fetch しない — 取得元の rate limit で画像が黙って欠けるため（理由は `tools/update-ogp.mjs`）
 - **リンクは人間が読めるページにする**: 読者に出す URL はブラウザで開いて意味のある応答が返るものに限る。API エンドポイント（POST 専用で GET すると 405 JSON を返す等）は docs のページ URL に差し替える
 - **リンクはページ冒頭に置く**: 詳細ページの外部リンク・受賞などの重要情報はヘッダー直下（メディア・本文より上）に書く。読者は最後まで読まない前提でレイアウトする
 
@@ -59,17 +59,18 @@ bun run deploy # ビルド + Cloudflare Workers へ deploy
 
 - **本番への write は明示承認を得てから実行する**: Cloudflare zone 設定（`cf` CLI の write 操作）など repo の外に効く本番変更は、提案と実行を分ける。「指示があれば実行します」と保留した変更を、承認の無いまま次の turn で適用しない
 - **SEO・インデックス調査**: `.agents/skills/seo/` を参照（session-consolidate が維持）
-- **`.hallmark/preflight.json` の `sources` に載っているファイルを変えたら `bun run preflight:update`**: CI が `bun run preflight:check` で hash の drift を落とす。対象は設計ソースだけで、`package.json` は含めない（理由は [docs/adr/](docs/adr/)）
+- **`.hallmark/preflight.json` の `sources` に載っているファイルを変えたら `bun run preflight:update`**: CI が `bun run preflight:check` で hash の drift を落とす。対象は設計ソースだけで、`package.json` は含めない（理由は `tools/preflight.mjs`）
 
 ## 技術スタック
 
 - Bun
 - Astro + MDX + React（`@astrojs/react`。island は `client:visible` を基本にする）
 - **island の描画確認は agent-browser**: Orca 内蔵ブラウザでは IntersectionObserver 依存の `client:visible` island の hydration が観測できない（scroll しても screenshot が空白のまま）。island の見た目の検証は Orca 優先の例外として agent-browser に fallback する
-- リセットは uaplus.css をベンダリングして使う（Tailwind は 2026-07 に外した。詳細は `docs/adr/`）
+- リセットは uaplus.css をベンダリングして使う（Tailwind は 2026-07 に外した。utility class を使わず、preflight が記事本文の margin を消していたため。wwwyo/tools は Tailwind のままで、blog とはデザインの方針が別なので揃えない）
+- **ICC プロファイルが本体の画像は `public/` から配る**: HDR 記事の `public/hdr/` の画像は Astro の画像最適化を通すと壊れる。`src/assets/` へ移さない
 - **等幅フォントを総称 `monospace` 単独で指定しない**: 日本語ロケールの Chromium は総称 `monospace` を Osaka-Mono に解決するが、Osaka の実体が無い macOS ではフォールバックも効かず ASCII まで豆腐になる（2026-10 に skillctrl のサムネイル SVG と詳細ページで発生）。CSS は `var(--font-mono)` / `var(--sc-font-mono)`、SVG の `font-family` は Menlo を含む実フォント列を書く。CI の `bun run check:font-stack` が検出する（理由と却下案は `tools/check-font-stack.mjs`）
 - Cloudflare Workers static assets（`cf` で deploy、custom domain: wwwyo.dev）
-  - **build・deploy は `cf`**: `@astrojs/cloudflare` adapter（15 系 beta）が `astro build` の出力を `.cloudflare/output/v0/`（Build Output）に書き、`bun run deploy`（`cf build && cf deploy --prebuilt --mode production`）がそれを送る。Worker の設定は `cloudflare.config.ts`。dev は従来どおり `bun run dev`（`astro dev`）。経緯と前提は [docs/adr/](docs/adr/)
+  - **build・deploy は `cf`**: `@astrojs/cloudflare` adapter（15 系 beta）が `astro build` の出力を `.cloudflare/output/v0/`（Build Output）に書き、`bun run deploy`（`cf build && cf deploy --prebuilt --mode production`）がそれを送る。Worker の設定は `cloudflare.config.ts`。dev は従来どおり `bun run dev`（`astro dev`）。adapter 15・`cf`・`@cloudflare/vite-plugin` 2.0 は beta なので、これらを上げる PR は CI の `cf deploy --dry-run` が通ってから merge する
   - **全ページ prerender の静的サイトのまま保つ**: adapter には `imageService: "compile"` と `session: false` を渡し、既定で足される `IMAGES`・`SESSION`（KV）binding を止めている。binding が増えると deploy token に KV・Images の権限が要り、未作成の KV を auto-provision しようとする。CI の `cf deploy --dry-run` の出力で binding が `env.ASSETS` だけかを確認できる
   - `public/_redirects` はローカルの `astro dev` では解釈されない（本番の Workers static assets が解釈する）
 

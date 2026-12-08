@@ -11,7 +11,7 @@ import { readFile, writeFile } from "node:fs/promises";
 //
 // package.json は sources に入れない。version を上げるたびに hash が変わるので、含めると
 // 依存 bump の PR（dependabot を含む）が必ずこの check で落ち、bot の commit で追従させるにも
-// CI の再実行が承認待ちで止まる（docs/adr/2026-10-21-hallmark-preflight-の-hash-対象は設計ソースに限る.md）。
+// CI の再実行が承認待ちで止まる。
 // 依存が大きく変わったときは hallmark の「refresh pre-flight」でスキャンし直す。
 // date は hallmark の設計記録日なので --update では動かさず、hash を書き換えた日を
 // hashUpdatedAt に入れる。

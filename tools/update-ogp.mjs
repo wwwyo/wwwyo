@@ -4,7 +4,7 @@ import { parse } from "node-html-parser";
 
 // projects 詳細ページの OGP カードは build 時にリンク先を取得せず、この snapshot を読む。
 // ビルドごとに外部サイトを叩くと、取得元の rate limit（例: opengraph.githubassets.com の 429）で
-// 画像が黙って欠けるため、取得と build を分離する（docs/adr/）。
+// 画像が黙って欠けるため、取得と build を分離する。
 //
 //   bun run ogp:update
 //
@@ -30,7 +30,7 @@ const extensions = {
   "image/jpeg": "jpg",
   "image/webp": "webp",
   "image/gif": "gif",
-  // SVG は受け付けない。Astro は dangerouslyProcessSVG 無しで SVG を webp に変換できない（docs/adr/）
+  // SVG は受け付けない。Astro は dangerouslyProcessSVG 無しで SVG を webp に変換できない
 };
 
 /**
