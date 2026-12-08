@@ -66,7 +66,7 @@ bun run deploy # ビルド + Cloudflare Workers へ deploy
 - Bun
 - Astro + MDX + React（`@astrojs/react`。island は `client:visible` を基本にする）
 - **island の描画確認は agent-browser**: Orca 内蔵ブラウザでは IntersectionObserver 依存の `client:visible` island の hydration が観測できない（scroll しても screenshot が空白のまま）。island の見た目の検証は Orca 優先の例外として agent-browser に fallback する
-- リセットは uaplus.css をベンダリングして使う（Tailwind は 2026-07 に外した。utility class を使わず、preflight が記事本文の margin を消していたため）
+- リセットは uaplus.css をベンダリングして使う（Tailwind は 2026-07 に外した。utility class を使わず、preflight が記事本文の margin を消していたため。wwwyo/tools は Tailwind のままで、blog とはデザインの方針が別なので揃えない）
 - **ICC プロファイルが本体の画像は `public/` から配る**: HDR 記事の `public/hdr/` の画像は Astro の画像最適化を通すと壊れる。`src/assets/` へ移さない
 - **等幅フォントを総称 `monospace` 単独で指定しない**: 日本語ロケールの Chromium は総称 `monospace` を Osaka-Mono に解決するが、Osaka の実体が無い macOS ではフォールバックも効かず ASCII まで豆腐になる（2026-10 に skillctrl のサムネイル SVG と詳細ページで発生）。CSS は `var(--font-mono)` / `var(--sc-font-mono)`、SVG の `font-family` は Menlo を含む実フォント列を書く。CI の `bun run check:font-stack` が検出する（理由と却下案は `tools/check-font-stack.mjs`）
 - Cloudflare Workers static assets（`cf` で deploy、custom domain: wwwyo.dev）
