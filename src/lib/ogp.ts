@@ -19,7 +19,7 @@ interface Snapshot {
   image?: { file: string; source: string };
 }
 
-// build 時に外部サイトを叩かず、tools/update-ogp.mjs が作った snapshot を読む（docs/adr/）。
+// build 時に外部サイトを叩かず、tools/update-ogp.mjs が作った snapshot を読む。
 // snapshot に無い URL はビルドを失敗させる。黙って画像なし・テキストリンクに戻すと、
 // externalUrl の追加時に ogp:update を忘れたまま deploy される
 const images = import.meta.glob<{ default: ImageMetadata }>("../assets/ogp/*", { eager: true });
