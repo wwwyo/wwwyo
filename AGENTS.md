@@ -70,7 +70,7 @@ bun run deploy # ビルド + Cloudflare Workers へ deploy
 - **ICC プロファイルが本体の画像は `public/` から配る**: HDR 記事の `public/hdr/` の画像は Astro の画像最適化を通すと壊れる。`src/assets/` へ移さない
 - **等幅フォントを総称 `monospace` 単独で指定しない**: 日本語ロケールの Chromium は総称 `monospace` を Osaka-Mono に解決するが、Osaka の実体が無い macOS ではフォールバックも効かず ASCII まで豆腐になる（2026-10 に skillctrl のサムネイル SVG と詳細ページで発生）。CSS は `var(--font-mono)` / `var(--sc-font-mono)`、SVG の `font-family` は Menlo を含む実フォント列を書く。CI の `bun run check:font-stack` が検出する（理由と却下案は `tools/check-font-stack.mjs`）
 - Cloudflare Workers static assets（`cf` で deploy、custom domain: wwwyo.dev）
-  - **build・deploy は `cf`**: `@astrojs/cloudflare` adapter（15 系 beta）が `astro build` の出力を `.cloudflare/output/v0/`（Build Output）に書き、`bun run deploy`（`cf build && cf deploy --prebuilt --mode production`）がそれを送る。Worker の設定は `cloudflare.config.ts`。dev は従来どおり `bun run dev`（`astro dev`）。adapter 15・`cf`・`@cloudflare/vite-plugin` 2.0 は beta なので、これらを上げる PR は CI の `cf deploy --dry-run` が通ってから merge する
+  - **build・deploy は `cf`**: `@astrojs/cloudflare` adapter（15 系 beta）が `astro build` の出力を `.cloudflare/output/v1/`（Build Output）に書き、`bun run deploy`（`cf build && cf deploy --prebuilt --mode production`）がそれを送る。Worker の設定は `cloudflare.config.ts`。dev は従来どおり `bun run dev`（`astro dev`）。adapter 15・`cf`・`@cloudflare/vite-plugin` 2.0 は beta なので、これらを上げる PR は CI の `cf deploy --dry-run` が通ってから merge する
   - **全ページ prerender の静的サイトのまま保つ**: adapter には `imageService: "compile"` と `session: false` を渡し、既定で足される `IMAGES`・`SESSION`（KV）binding を止めている。binding が増えると deploy token に KV・Images の権限が要り、未作成の KV を auto-provision しようとする。CI の `cf deploy --dry-run` の出力で binding が `env.ASSETS` だけかを確認できる
   - `public/_redirects` はローカルの `astro dev` では解釈されない（本番の Workers static assets が解釈する）
 
