@@ -27,7 +27,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@webgpu/types": "0.1.74",
-    "cf": "1.0.0-rc.7",
+    "cf": "1.0.0",
     "node-html-parser": "9.0.10",
     "typescript": "7.0.2"
   }
