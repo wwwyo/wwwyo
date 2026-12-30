@@ -83,7 +83,3 @@ bun run deploy # ビルド + Cloudflare Workers へ deploy
 
 - exact ピン留め（`bunfig.toml` の `exact = true`）
 - mise の tool 追加は `mise use --pin --before 7d <tool>@latest`（supply-chain cooldown 7day）
-
-## Pullfrog
-
-設定の正本は [`.github/pullfrog.config.sh`](.github/pullfrog.config.sh)。初回レビューは自動、追加コミットの再レビューは無効。追加レビューは必要時に `@pullfrog` で依頼する。
